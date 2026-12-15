@@ -4,8 +4,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from workflow import inside, snapshot, verify_inputs
+from workflow import inside, prepare_cad, snapshot, verify_inputs
 
 
 class WorkflowTests(unittest.TestCase):
@@ -70,3 +71,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual((dest / "notes/new file.md").read_bytes(), b"new")
         self.assertFalse((dest / "build").exists())
         self.assertFalse((dest / ".git").exists())
+
+    def test_cad_preflight_only_downloads_on_cache_miss(self):
+        for cache_miss in (False, True):
+            with self.subTest(cache_miss=cache_miss), patch("workflow.subprocess.run") as call:
+                call.side_effect = [subprocess.CompletedProcess([], int(cache_miss)),
+                                    subprocess.CompletedProcess([], 0)]
+                command = prepare_cad(self.root, self.root)
+                self.assertIn("--offline", command)
+                self.assertIn("--offline", call.call_args_list[0].args[0])
+                self.assertEqual(call.call_count, 2 if cache_miss else 1)
+                if cache_miss:
+                    self.assertNotIn("--offline", call.call_args_list[1].args[0])

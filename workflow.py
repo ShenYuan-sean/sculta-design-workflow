@@ -91,6 +91,19 @@ def sculta_args(plan):
             "--scene" if plan.get("scene", True) else "--critique"]
 
 
+def prepare_cad(version, out):
+    """Resolve CAD dependencies before modeling, then work from the uv cache."""
+    offline = ["uv", "run", "--offline", *RUNNERS["cad"][2:]]
+    probe = ["-c", "import OCP, numpy; print(OCP.__version__, numpy.__version__)"]
+    log = out / "cad-environment.log"
+    with log.open("wb") as stream:
+        cached = subprocess.run([*offline, *probe], cwd=version, stdout=stream,
+                                stderr=subprocess.STDOUT)
+    if cached.returncode:
+        run([*RUNNERS["cad"], *probe], version, log)
+    return offline
+
+
 def build(key, folder, plan):
     WORK.mkdir(exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix=key + "-", dir=WORK))
@@ -113,9 +126,12 @@ def build(key, folder, plan):
     run([*sculta_args(plan), "--out", artifact,
          "--render", "build/preview.png", "--view", "iso", "--size", "640",
          plan["source"]], version, out / "00-sculta.log")
+    runners = RUNNERS.copy()
+    if any(step[0] == "cad" for step in plan["steps"]):
+        runners["cad"] = prepare_cad(version, out)
     for i, (runner, script, *args) in enumerate(plan["steps"], 1):
         inside(version, script)
-        run([*RUNNERS[runner], script, *args], version, out / f"{i:02}-{Path(script).stem}.log")
+        run([*runners[runner], script, *args], version, out / f"{i:02}-{Path(script).stem}.log")
     hashes = {}
     for name in plan["outputs"]:
         path = inside(version, name)
