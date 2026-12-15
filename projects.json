@@ -1,0 +1,18 @@
+{
+  "rov": {
+    "path": "ROV",
+    "repo": "ax8-rov"
+  },
+  "arm": {
+    "path": "机械臂",
+    "repo": "eduarm6"
+  },
+  "uw57": {
+    "path": "水下防水关节电机",
+    "repo": "uw57-underwater-joint"
+  },
+  "d2": {
+    "path": "测功机",
+    "repo": "d2-dynamometer"
+  }
+}

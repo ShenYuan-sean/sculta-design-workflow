@@ -1,0 +1,26 @@
+# Deny by default. Private designs are independent sibling checkouts.
+/*
+!/.gitignore
+!/.gitattributes
+!/.gitmodules
+!/README.md
+!/AGENTS.md
+!/workflow.py
+!/projects.json
+!/examples/
+!/docs/
+!/.github/
+!/tests/
+!/sculta
+**/build/
+**/parts/
+**/__pycache__/
+**/node_modules/
+*.pyc
+*.step
+*.stp
+*.zip
+*.glb
+*.xz
+*.log
+.env*

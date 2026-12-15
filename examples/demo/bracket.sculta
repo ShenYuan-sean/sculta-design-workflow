@@ -1,0 +1,21 @@
+units("mm")
+
+width = 68
+height = 42
+thickness = 5
+pitch_x = 50
+pitch_y = 26
+hole_d = 4.5
+bore_d = 20
+
+dx = pitch_x / 2
+dy = pitch_y / 2
+mid = thickness / 2
+tool_h = thickness + 2
+
+bracket = box(width, height, thickness, z0=0)
+  | cut(cyl(bore_d / 2, tool_h, segs=64, z0=-1))
+  | cut(cyl(hole_d / 2, tool_h), at=[(-dx,-dy,mid), (-dx,dy,mid), (dx,-dy,mid), (dx,dy,mid)])
+  | mat("blue", color=(0.17,0.47,0.68), metallic=0.25, roughness=0.4)
+
+section(bracket, mid)

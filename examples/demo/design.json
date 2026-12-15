@@ -1,0 +1,8 @@
+{
+  "version": ".",
+  "inputs": {},
+  "source": "bracket.sculta",
+  "export": "parts/bracket.step",
+  "steps": [["python", "verify.py"]],
+  "outputs": ["parts/bracket.step", "build/preview.png"]
+}
